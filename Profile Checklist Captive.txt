@@ -1,0 +1,70 @@
+SELECT
+    lbi.`id`                    AS Lead_ID,
+    lbi.`AgreementNo`           AS Agreement_Number,
+    lbi.`created_at`            AS Lead_Created_At,
+    lbi.`name`                  AS Customer_Name,
+    lbi.`mobile`                AS Customer_Mobile,
+    lbi.`lead_assigned`         AS Sales_Person_ID,
+    um.`name`                   AS Sales_Person_Name,
+    lm.`name`                   AS City,
+    lm.`region`                 AS Region,
+    sol.`source_of_lead`        AS Source_of_Lead,
+    c.`campaign_name`           AS Campaign_Name,
+    lbi.`dst_name`              AS DST_Name,
+    lbi.`dealer_name`           AS Dealer_Name,
+    ou.`oem_usage_name`         AS OEM_Usage,
+    o.`oem_name`                AS OEM_Name,
+    lp.`lead_profile_name`      AS Lead_Profile,
+
+    /* ================= Applicant Answers ================= */
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[0].userAnswers[0]'))  AS Property_Ownership_Check,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[1].userAnswers[0]'))  AS Stability_in_City,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[2].userAnswers[0]'))  AS Residence_Locality,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[3].userAnswers[0]'))  AS Standard_of_Living,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[4].userAnswers[0]'))  AS Distance_From_Branch,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[5].userAnswers[0]'))  AS GST_Certificate,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[6].userAnswers[0]'))  AS Last_2_Years_ITR,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[7].userAnswers[0]'))  AS Business_Address_Ownership,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[8].userAnswers[0]'))  AS Years_in_Business,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[9].userAnswers[0]'))  AS Vehicle_Details,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[10].userAnswers[0]')) AS Additional_Source_of_Income,
+
+    /* ================= Guarantor Answers ================= */
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[11].userAnswers[0]')) AS Guarantor_Property_Ownership,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[12].userAnswers[0]')) AS Guarantor_Stability_in_City,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[13].userAnswers[0]')) AS Guarantor_Residence_Locality,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[14].userAnswers[0]')) AS Guarantor_Standard_of_Living,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[15].userAnswers[0]')) AS Guarantor_Distance_From_Branch,
+    JSON_UNQUOTE(JSON_EXTRACT(tlac.questions_data, '$[16].userAnswers[0]')) AS Guarantor_Income_Assessment
+
+FROM tbl_lead_basic_info lbi
+
+LEFT JOIN tbl_user_master um
+       ON lbi.`lead_assigned` = um.`user_id`
+
+LEFT JOIN tbl_locations_master lm
+       ON um.`location_id` = lm.`id`
+
+LEFT JOIN tbl_source_of_lead sol
+       ON lbi.`source_of_lead` = sol.`id`
+
+LEFT JOIN tbl_campaign c
+       ON lbi.`campaign` = c.`id`
+
+LEFT JOIN tbl_oem o
+       ON lbi.`oem` = o.`id`
+
+LEFT JOIN tbl_oem_usage ou
+       ON lbi.`oem_usage` = ou.`id`
+
+LEFT JOIN tbl_lead_profile lp
+       ON lbi.`lead_profile` = lp.`id`
+
+LEFT JOIN tbl_lead_assigned_checklists tlac
+       ON lbi.`id` = tlac.`lead_id`
+      AND tlac.`checklist_id` = 14
+
+WHERE lbi.`created_at` BETWEEN '2025-12-01 00:00:00'
+                          AND '2025-12-31 23:59:59'
+
+ORDER BY lbi.`created_at` DESC;
